@@ -21,7 +21,7 @@ use App\Http\Controllers\Api\SupplierController;
 use App\Http\Controllers\Api\VerificationDoctorController;
 use App\Http\Controllers\Api\Checkout\PaymentController;
 use App\Http\Controllers\Api\EquipmentListController;
-use App\Http\Requests\CustomRequest;
+use App\Http\Requests\CustomRequestRequest;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Http\Request;
 use Illuminate\Foundation\Auth\EmailVerificationRequest;

@@ -122,7 +122,7 @@ class CustomRequestController extends Controller
             ], 500);
         }
     }
-    public function cancel(CancelCustomRequestRequest $request, customRequest $customRequest)
+    public function cancel(CancelCustomRequestRequest $request, CustomRequest $customRequest)
     {
 
         try {
@@ -160,7 +160,7 @@ class CustomRequestController extends Controller
             ], 500);
         }
     }
-    public function delete(Request $request, customRequest $customRequest)
+    public function delete(Request $request, CustomRequest $customRequest)
     {
 
         try {

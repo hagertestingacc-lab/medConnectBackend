@@ -7,7 +7,7 @@ use App\Http\Requests\Restock\StoreRestockNotificationRequest;
 use App\Http\Requests\RestockNotificationRequest;
 use App\Models\ProductPart\Product;
 use App\Models\RestockNotification;
-use App\Notifications\customNotification;
+use App\Notifications\CustomNotification;
 use Illuminate\Http\Request;
 
 class RestockNotificationController extends Controller
@@ -56,7 +56,7 @@ class RestockNotificationController extends Controller
         $notifications = RestockNotification::where('product_id', $product->id)->get();
 
         foreach ($notifications as $notification) {
-            $notification->doctor->notifyNow(new customNotification("Product {$product->name} has been restocked."));
+            $notification->doctor->notifyNow(new CustomNotification("Product {$product->name} has been restocked."));
         }
 
         RestockNotification::where('product_id', $product->id)->delete();

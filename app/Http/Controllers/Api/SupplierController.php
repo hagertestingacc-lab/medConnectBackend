@@ -7,7 +7,7 @@ use App\Http\Resources\SupplierConversationResource;
 use App\Http\Requests\Supplier\UpdateSupplierStatusRequest;
 use App\Models\AllUserPart\AllUser;
 use App\Models\SupplierPart\Supplier;
-use App\Notifications\customNotification;
+use App\Notifications\CustomNotification;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Controller;
 
@@ -62,7 +62,7 @@ class SupplierController extends Controller
             //Send notification to supplier by his status
             $status = $validated["status"];
             $fullname = $user["fullname"];
-            $user->notifyNow(new customNotification("Hello Mr/Ms $fullname, Your are now $status in MedConnect "));
+            $user->notifyNow(new CustomNotification("Hello Mr/Ms $fullname, Your are now $status in MedConnect "));
 
             //return success message if updated
             return response()->json([

@@ -30,6 +30,7 @@ public static function create(array $validated, object|array $license, array $up
 
         return $result;
     } catch (\Exception $e) {
+        report($e);
         Log::error('Doctor creation failed: ' . $e->getMessage());
         return [
             'success' => false,

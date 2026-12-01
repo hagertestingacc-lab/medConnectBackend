@@ -4,7 +4,7 @@ namespace App\Models;
 
 use App\Models\DoctorPart\Doctor;
 use App\Models\ProductPart\Product;
-use App\Notifications\customNotification;
+use App\Notifications\CustomNotification;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -195,7 +195,7 @@ class Order extends Model
         }
 
         try {
-            $this->doctor->allUser->notify(new customNotification(
+            $this->doctor->allUser->notify(new CustomNotification(
                 "Your order #{$this->id} has been automatically cancelled because payment wasn't received within 15 minutes. Any reserved items have been released back to stock."
             ));
         } catch (\Throwable $e) {
@@ -327,14 +327,15 @@ private function sendExtensionEmails(OrderItem $item, ?int $extensionDays, Carbo
         $supplier = $item->product->supplier;
         $doctor = $this->doctor;
 
-        $supplier->allUser->notify(new customNotification(
+        $supplier->allUser->notify(new CustomNotification(
             "Doctor {$doctor->allUser->fullname} has extended rental for {$item->product->name} by {$extensionDays} days. New rental end date: {$newRentalEnd->format('Y-m-d')}."
         ));
 
-        $doctor->allUser->notify(new customNotification(
+        $doctor->allUser->notify(new CustomNotification(
             "Your rental extension for {$item->product->name} has been confirmed. New rental end date: {$newRentalEnd->format('Y-m-d')}."
         ));
     } catch (\Throwable $e) {
+        report($e);
         Log::error('Extension confirmation emails failed', [
             'item_id' => $item->id,
             'error'   => $e->getMessage(),
@@ -431,7 +432,7 @@ protected function notifyRentalCancellation(OrderItem $item): void
     }
 
     try {
-        $this->doctor->allUser->notify(new customNotification(
+        $this->doctor->allUser->notify(new CustomNotification(
             "Your Extend rental for order #{$this->id}, item #{$item->id} has been automatically cancelled because payment wasn't received within 1 day."
         ));
     } catch (\Throwable $e) {

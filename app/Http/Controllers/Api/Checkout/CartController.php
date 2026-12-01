@@ -3,7 +3,7 @@
 namespace App\Http\Controllers\Api\Checkout;
 
 use App\Http\Controllers\Controller;
-use App\Http\Requests\cartItemRequest;
+use App\Http\Requests\CartItemRequest;
 use App\Http\Requests\cartQuantityRequest;
 use App\Http\Requests\cartRentalDateRequest;
 use App\Models\Cart;
@@ -77,7 +77,7 @@ class CartController extends Controller
 
 
 
-    public function addItem(cartItemRequest $request, product $product)
+    public function addItem(CartItemRequest $request, Product $product)
     {
         try {
             $validated = $request->validated();

@@ -15,7 +15,7 @@
         }
     ],
     "env": {
-        "LOG_LEVEL":"error",
+        "LOG_LEVEL":"debug",
         "APP_URL": "",
         "APP_CONFIG_CACHE": "/tmp/config.php",
         "APP_EVENTS_CACHE": "/tmp/events.php",
@@ -25,11 +25,7 @@
         "VIEW_COMPILED_PATH": "/tmp",
         "CACHE_DRIVER": "array",
         "LOG_CHANNEL": "stderr",
-        "SESSION_DRIVER": "cookie",
-        "SENTRY_LARAVEL_DSN": "https://bf9417ee9bffaa2cec0072b55f2d802d@o4512527712256000.ingest.de.sentry.io/4512527773401168",
-        "SENTRY_TRACES_SAMPLE_RATE": "0.1",
-        "SENTRY_ENVIRONMENT": "production"
-    },
+        "SESSION_DRIVER": "cookie"    },
     "crons": [
         {
             "path": "/api/cron/rental-reminders",

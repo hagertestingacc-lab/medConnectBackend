@@ -17,7 +17,7 @@ use App\Models\Order;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
-use App\Notifications\customNotification;
+use App\Notifications\CustomNotification;
 
 
 class OrderController extends Controller
@@ -334,7 +334,7 @@ public function supplierShow(Request $request, Order $order)
 
             if ($changed) {
                 $order->doctor->allUser->notifyNow(
-                    new customNotification("Your order {$order->order_number} is now {$order->status}")
+                    new CustomNotification("Your order {$order->order_number} is now {$order->status}")
                 );
             }
 
@@ -383,7 +383,7 @@ public function supplierShow(Request $request, Order $order)
             $order->refreshStatus();
 
             $order->doctor->allUser->notifyNow(
-                new customNotification(
+                new CustomNotification(
                     "Part of your order {$order->order_number} was cancelled by a supplier. " .
                         "Reason: {$validated['reason']}. Order status: {$order->status}"
                 )

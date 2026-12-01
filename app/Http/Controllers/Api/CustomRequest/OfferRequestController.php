@@ -19,7 +19,7 @@ class OfferRequestController extends Controller
     use AuthorizesRequests;
 
     //create offer side
-    public function create(offerRequestRequest $request, customRequest  $customRequest)
+    public function create(OfferRequestRequest $request, CustomRequest $customRequest)
     {
         try {
             $validated = $request->validated();
@@ -202,7 +202,7 @@ class OfferRequestController extends Controller
 
 
     // Doctor side - offers of request
-    public function showByIdForDoctor(Request $request, customRequest $customRequest)
+    public function showByIdForDoctor(Request $request, CustomRequest $customRequest)
     {
         try {
             $this->authorize("requestDoctor", $customRequest);

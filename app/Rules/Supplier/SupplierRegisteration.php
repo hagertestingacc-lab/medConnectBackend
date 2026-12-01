@@ -38,6 +38,7 @@ self::createSupplier($validated,$upload_imgs, $user["id"] );
 
 return  $reuslt;
  }catch(\Exception $e) {
+    report($e);
     if(\count($upload_imgs))
    self::deleteSupplierImages($upload_imgs);
 

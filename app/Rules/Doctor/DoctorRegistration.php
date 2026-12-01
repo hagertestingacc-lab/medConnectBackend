@@ -21,6 +21,7 @@ public function register(array $validated, doctorDataRequest $request): array
 
         return $doctor;
     } catch (\Exception $e) {
+        report($e);
         Log::error('Doctor registration failed: ' . $e->getMessage());
         throw CustomExceptions::globalException($e->getMessage(),$e->getCode()??500);
     }

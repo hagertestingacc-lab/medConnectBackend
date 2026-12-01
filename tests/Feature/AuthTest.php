@@ -3,7 +3,6 @@
 namespace Tests\Feature;
 
 use Tests\TestCase;
-use Illuminate\Support\Facades\Log;
 
 class AuthTest extends TestCase
 {
@@ -23,12 +22,7 @@ class AuthTest extends TestCase
             'license_number' => 'LIC-2022-004-CAI'
         ];
 
-        Log::info('Testing successful registration with data:', $validData);
-
         $response = $this->postJson('/api/v1/doctor/register', $validData);
-
-        Log::info('Registration response status:', ['status' => $response->status()]);
-        Log::info('Registration response body:', $response->json());
 
         $response->assertStatus(201);
     }
@@ -48,14 +42,7 @@ class AuthTest extends TestCase
             'license_number' => 'LIC123'
         ];
 
-        Log::warning('Testing registration without full_name');
-
         $response = $this->postJson('/api/v1/doctor/register', $invalidData);
-
-        Log::error('Validation error response:', [
-            'status' => $response->status(),
-            'errors' => $response->json()
-        ]);
 
         $response->assertStatus(422);
         $this->assertArrayHasKey('full_name', $response->json()['errors']);
@@ -77,11 +64,7 @@ class AuthTest extends TestCase
             'license_number' => 'LIC123'
         ];
 
-        Log::warning('Testing registration with invalid email');
-
         $response = $this->postJson('/api/v1/doctor/register', $invalidData);
-
-        Log::error('Email validation error:', $response->json());
 
         $response->assertStatus(422);
         $this->assertArrayHasKey('email', $response->json()['errors']);
@@ -103,11 +86,7 @@ class AuthTest extends TestCase
             'license_number' => 'LIC123'
         ];
 
-        Log::warning('Testing registration with short password');
-
         $response = $this->postJson('/api/v1/doctor/register', $invalidData);
-
-        Log::error('Password validation error:', $response->json());
 
         $response->assertStatus(422);
         $this->assertArrayHasKey('password', $response->json()['errors']);
@@ -129,11 +108,7 @@ class AuthTest extends TestCase
             'license_number' => 'LIC123'
         ];
 
-        Log::warning('Testing registration with invalid national ID');
-
         $response = $this->postJson('/api/v1/doctor/register', $invalidData);
-
-        Log::error('National ID validation error:', $response->json());
 
         $response->assertStatus(422);
         $this->assertArrayHasKey('national_id', $response->json()['errors']);
@@ -155,11 +130,7 @@ class AuthTest extends TestCase
             'license_number' => 'LIC123'
         ];
 
-        Log::warning('Testing registration with invalid phone');
-
         $response = $this->postJson('/api/v1/doctor/register', $invalidData);
-
-        Log::error('Phone validation error:', $response->json());
 
         $response->assertStatus(422);
         $this->assertArrayHasKey('phone', $response->json()['errors']);
@@ -198,11 +169,7 @@ class AuthTest extends TestCase
             'license_number' => 'LIC456'
         ];
 
-        Log::warning('Testing registration with duplicate email');
-
         $response = $this->postJson('/api/v1/doctor/register', $secondData);
-
-        Log::error('Duplicate email error:', $response->json());
 
         $response->assertStatus(422);
         $this->assertArrayHasKey('email', $response->json()['errors']);

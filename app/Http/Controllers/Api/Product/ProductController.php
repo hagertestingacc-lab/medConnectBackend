@@ -15,7 +15,7 @@ use App\Http\Requests\showParams;
 use App\Models\Category;
 use App\Models\ProductPart\Product;
 use App\Models\SupplierPart\Supplier;
-use App\Notifications\customNotification;
+use App\Notifications\CustomNotification;
 use App\Services\Cloudinary;
 use Illuminate\Http\Request;
 use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
@@ -141,7 +141,7 @@ class ProductController extends Controller
             if (isset($validated['stock']) && $product->stock == 0) {
                 $notifications = $product->restockNotifications;
                 foreach ($notifications as $notification) {
-                    $notification->doctor->allUser->notifyNow(new customNotification("Product {$product->name} has been restocked."));
+                    $notification->doctor->allUser->notifyNow(new CustomNotification("Product {$product->name} has been restocked."));
                 }
 
                 $product->restockNotifications()->delete();

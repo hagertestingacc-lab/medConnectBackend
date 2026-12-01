@@ -6,7 +6,7 @@ use App\Models\Cart;
 use App\Models\Category;
 use App\Models\SupplierPart\Supplier;
 use App\Models\EquipmentListItem;
-use App\Notifications\customNotification;
+use App\Notifications\CustomNotification;
 use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\DB;
@@ -231,7 +231,7 @@ class Product extends Model
         }
 
         try {
-            $this->supplier->allUser->notify(new customNotification(
+            $this->supplier->allUser->notify(new CustomNotification(
                 "Your product '{$this->name}' (#{$this->id}) has been automatically archived because it is out of stock."
             ));
         } catch (\Throwable $e) {

@@ -36,6 +36,7 @@ class RentalReminderController extends Controller
                 Mail::to($order->doctor->allUser->email)->send(new RentalReminderMail($order));
                 $sentCount++;
             } catch (\Throwable $e) {
+                report($e);
                 $failedCount++;
                 print_r($e->getMessage());
                 Log::error("Rental reminder failed for order #{$order->id}: {$e->getMessage()}");
