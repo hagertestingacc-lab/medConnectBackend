@@ -15,6 +15,7 @@
         }
     ],
     "env": {
+        "LOG_LEVEL":"error",
         "APP_URL": "",
         "APP_CONFIG_CACHE": "/tmp/config.php",
         "APP_EVENTS_CACHE": "/tmp/events.php",
