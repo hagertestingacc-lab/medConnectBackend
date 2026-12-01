@@ -4,7 +4,6 @@ namespace App\Services;
 use App\Exceptions\DoctorExceptions;
 use Cloudinary\Api\Exception\ApiError;
 use Cloudinary\Api\Upload\UploadApi;
-use Illuminate\Support\Facades\Log;
 
 class Cloudinary
 {
@@ -19,13 +18,13 @@ return $this->successUploadingResponse($imageResult);
     catch(ApiError $e)
     {
 
-        Log::error("ApiError creation failed".$e->getMessage());
+        report($e);
 /*  */            return $this->faildUploadingResponse($e);
     }
     catch(\Exception $e){
 
 
-         Log::error("image creation failed".$e->getMessage());
+         report($e);
 
                    return $this->faildUploadingResponse($e);
     }
@@ -38,10 +37,10 @@ public function destroy($publicId)
         $uploadApi = new UploadApi();
         $uploadApi->destroy($publicId);
     } catch (ApiError $e) {
-        Log::error('ApiError destroy failed: ' . $e->getMessage());
+        report($e);
         return $this->faildUploadingResponse($e);
     } catch (\Exception $e) {
-        Log::error('Image destroy failed: ' . $e->getMessage());
+        report($e);
         return $this->faildUploadingResponse($e);
     }
 }

@@ -7,7 +7,7 @@ use App\Http\Requests\Auth\ForgotPasswordRequest;
 use App\Http\Requests\Auth\ResetPasswordRequest;
 use App\Http\Requests\Auth\VerifyOtpRequest;
 use App\Models\AllUserPart\AllUser;
-use App\Notifications\otpNotification;
+use App\Notifications\OtpNotification;
 use Ichtrojan\Otp\Otp;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
@@ -31,7 +31,7 @@ if(!$user)
         "error"=>"User not found "
       ],404);
 
-    $user->notify(new otpNotification());
+    $user->notify(new OtpNotification());
      return response()->json([
         "success"=>true,
         "message"=>"An otp successfully sent",
