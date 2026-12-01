@@ -25,7 +25,10 @@
         "VIEW_COMPILED_PATH": "/tmp",
         "CACHE_DRIVER": "array",
         "LOG_CHANNEL": "stderr",
-        "SESSION_DRIVER": "cookie"
+        "SESSION_DRIVER": "cookie",
+        "SENTRY_LARAVEL_DSN": "https://bf9417ee9bffaa2cec0072b55f2d802d@o4512527712256000.ingest.de.sentry.io/4512527773401168",
+        "SENTRY_TRACES_SAMPLE_RATE": "0.1",
+        "SENTRY_ENVIRONMENT": "production"
     },
     "crons": [
         {
