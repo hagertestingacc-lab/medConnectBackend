@@ -17,7 +17,7 @@ class passwordAuth
     {
         $accessToken =$request->user()->currentAccessToken();
 if(!$accessToken->can("resetPassword"))
-    response()->json([
+    return response()->json([
                 "success"=>false,
                 "error"=>"Unauthenticated to reset password",
 
