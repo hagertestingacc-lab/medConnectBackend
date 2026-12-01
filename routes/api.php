@@ -198,7 +198,7 @@ Route::prefix("v1")->group(function () {
     Route::post("/otp/verify", [PasswordsController::class, 'verifyOtp']);
 
 
-    Route::middleware([DumpRequestData::class, 'auth:sanctum'])->group(function () {
+    Route::middleware(['auth:sanctum'])->group(function () {
 
         Route::post("/password/reset", [PasswordsController::class, 'resetPasswords'])->middleware("passwordAuth");
 
