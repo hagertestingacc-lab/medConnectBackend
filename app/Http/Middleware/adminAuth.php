@@ -33,6 +33,7 @@ class adminAuth
                 }
                 catch(\Exception $e)
                  {
+                       report($e);
                        return  response()->json([
                 "success"=>false,
                 "error"=>"This is action only for admins".$e->getMessage(),

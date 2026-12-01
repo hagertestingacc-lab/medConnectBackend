@@ -26,6 +26,7 @@ class CartController extends Controller
 
             return response()->json(["success" => true, "sccuess" => "Rent is validated"], 200);
         } catch (\Exception $e) {
+            report($e);
             return response()->json(
                 [
                     "success" => false,
@@ -64,6 +65,7 @@ class CartController extends Controller
                 'totalPrice' => $cartItems->total(),
             ]);
         } catch (\Exception $e) {
+            report($e);
             return response()->json([
                 'success' => false,
                 'error' => 'An issue occured ' . $e->getMessage(),
@@ -144,6 +146,7 @@ class CartController extends Controller
                 'message' => 'Item added to cart successfully.',
             ], 201);
         } catch (\Exception $e) {
+            report($e);
             return response()->json([
                 'success' => false,
                 'error' => 'An issue occured ' . $e->getMessage(),
@@ -189,6 +192,7 @@ class CartController extends Controller
                 'message' => 'Cart item quantity updated successfully.',
             ]);
         } catch (\Exception $e) {
+            report($e);
             return response()->json([
                 'success' => false,
                 'error' => 'An issue occured ' . $e->getMessage(),
@@ -216,6 +220,7 @@ class CartController extends Controller
                 'message' => 'Cart item deleted successfully.',
             ]);
         } catch (\Exception $e) {
+            report($e);
             return response()->json([
                 'success' => false,
                 'error' => 'An issue occured ' . $e->getMessage(),

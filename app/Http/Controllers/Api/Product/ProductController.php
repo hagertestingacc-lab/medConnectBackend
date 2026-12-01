@@ -62,6 +62,7 @@ class ProductController extends Controller
                 "message" => "Product created successfully ,Now admin review it  ",
             ], 201);
         } catch (\Exception $e) {
+            report($e);
 
             return   response()->json([
                 "success" => false,
@@ -84,6 +85,7 @@ class ProductController extends Controller
                 "message" => "product deleted successfully",
             ], 200);
         } catch (\Exception $e) {
+            report($e);
             return response()->json([
                 "success" => false,
                 "message" => "An issue occured" . $e->getMessage(),
@@ -167,6 +169,7 @@ class ProductController extends Controller
                 "message" => $message,
             ], 200);
         } catch (\Exception $e) {
+            report($e);
             return response()->json([
                 "success" => false,
                 "error" => "An issue occured" . $e->getMessage(),
@@ -228,6 +231,7 @@ class ProductController extends Controller
                 "total" => $products->total(),
             ], 200);
         } catch (\Exception $e) {
+            report($e);
             return response()->json([
                 "success" => false,
                 "message" => "An issue occured" . $e->getMessage(),
@@ -271,6 +275,7 @@ class ProductController extends Controller
                 "data" => (new DoctorProductResource($product))->resolve()
             ], 200);
         } catch (\Exception $e) {
+            report($e);
             return response()->json([
                 "success" => false,
                 "error" => "An issue occured" . $e->getMessage(),
@@ -304,6 +309,7 @@ class ProductController extends Controller
                 "total" => $products->total(),
             ], 200);
         } catch (\Exception $e) {
+            report($e);
             return response()->json([
                 "success" => false,
                 "message" => "An issue occured" . $e->getMessage(),
@@ -332,6 +338,7 @@ class ProductController extends Controller
                 "data" => (new ProductResource($product))->resolve()
             ], 200);
         } catch (\Exception $e) {
+            report($e);
             return response()->json([
                 "success" => false,
                 "error" => "An issue occured" . $e->getMessage(),
@@ -372,6 +379,7 @@ class ProductController extends Controller
                 "total" => $products->total(),
             ], 200);
         } catch (\Exception $e) {
+            report($e);
             return response()->json([
                 "success" => false,
                 "message" => "An issue occured" . $e->getMessage(),
@@ -406,6 +414,7 @@ class ProductController extends Controller
                 "data" => (new ProductResource($product))->resolve()
             ], 200);
         } catch (\Exception $e) {
+            report($e);
             return response()->json([
                 "success" => false,
                 "error" => "An issue occured" . $e->getMessage(),
@@ -452,6 +461,7 @@ class ProductController extends Controller
                 "total" => $products->total(),
             ], 200);
         } catch (\Exception $e) {
+            report($e);
             return response()->json([
                 "success" => false,
                 "error" => "An issue occured" . $e->getMessage(),
@@ -481,6 +491,7 @@ class ProductController extends Controller
                 "message" => "Product updated successfully"
             ], 200);
         } catch (\Exception $e) {
+            report($e);
             return response()->json([
                 "success" => false,
                 "error" => "An issue occured" . $e->getMessage(),
@@ -511,6 +522,7 @@ class ProductController extends Controller
                 "message" => "Product updated successfully"
             ], 200);
         } catch (\Exception $e) {
+            report($e);
             return response()->json([
                 "success" => false,
                 "error" => "An issue occured" . $e->getMessage(),
@@ -571,6 +583,7 @@ class ProductController extends Controller
                 "total" => $products->total(),
             ], 200);
         } catch (\Exception $e) {
+            report($e);
             return response()->json([
                 "success" => false,
                 "error" => "An issue occured" . $e->getMessage(),

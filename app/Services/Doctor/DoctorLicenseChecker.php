@@ -42,6 +42,7 @@ class DoctorLicenseChecker
     }
   catch (\Exception $e )
     {
+         report($e);
          return $this->faildResponse('An error occurred during registration.'.$e->getMessage(),500);
     }
     }

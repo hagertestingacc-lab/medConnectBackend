@@ -43,6 +43,7 @@ class ChatController extends Controller
                 'data' => ChatContactResource::collection($contacts)->resolve(),
             ]);
         } catch (\Exception $e) {
+            report($e);
             return response()->json([
                 'success' => false,
                 'error' => $e->getMessage(),
@@ -72,6 +73,7 @@ class ChatController extends Controller
                 'data' => ChatConversationResource::collection($conversations)->resolve(),
             ]);
         } catch (\Exception $e) {
+            report($e);
             return response()->json([
                 'success' => false,
                 'error' => $e->getMessage(),
@@ -114,6 +116,7 @@ class ChatController extends Controller
                 'total' => $messages->count()
             ]);
         } catch (\Exception $e) {
+            report($e);
             return response()->json([
                 'success' => false,
                 'error' => $e->getMessage(),
@@ -167,6 +170,7 @@ class ChatController extends Controller
                 ]
             ], 201);
         } catch (\Exception $e) {
+            report($e);
             return response()->json([
                 'success' => false,
                 'error' => $e->getMessage(),
@@ -189,6 +193,7 @@ class ChatController extends Controller
                 'message' => 'Marked as read.',
             ]);
         } catch (\Exception $e) {
+            report($e);
             return response()->json([
                 'success' => false,
                 'error' => $e->getMessage(),

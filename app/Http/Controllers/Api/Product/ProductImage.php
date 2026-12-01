@@ -29,6 +29,7 @@ if(!$image)
     
     }catch(\Exception $e)
     {
+         report($e);
          return response()->json([
         "success"=>false,
         "message"=>"An issue occured".$e->getMessage(),

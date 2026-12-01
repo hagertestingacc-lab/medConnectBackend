@@ -44,6 +44,7 @@ class OfferRequestController extends Controller
                 'message' => 'Offer request created successfully.',
             ], 201);
         } catch (\Exception $e) {
+            report($e);
             return response()->json([
                 'success' => false,
                 'error' => 'An issue occured ' . $e->getMessage(),
@@ -83,6 +84,7 @@ class OfferRequestController extends Controller
                 'total' => $offers->total(),
             ]);
         } catch (\Exception $e) {
+            report($e);
             return response()->json([
                 'success' => false,
                 'error' => 'An issue occured ' . $e->getMessage(),
@@ -125,6 +127,7 @@ class OfferRequestController extends Controller
                 'total' => $offers->total(),
             ]);
         } catch (\Exception $e) {
+            report($e);
             return response()->json([
                 'success' => false,
                 'error' => 'An issue occured ' . $e->getMessage(),
@@ -164,6 +167,7 @@ class OfferRequestController extends Controller
                 'data' => $customRequest,
             ]);
         } catch (\Exception $e) {
+            report($e);
             return response()->json([
                 'success' => false,
                 'error' => 'An issue occured ' . $e->getMessage(),
@@ -188,6 +192,7 @@ class OfferRequestController extends Controller
 
             ]);
         } catch (\Exception $e) {
+            report($e);
             return response()->json([
                 'success' => false,
                 'error' => 'An issue occured ' . $e->getMessage(),
@@ -209,6 +214,7 @@ class OfferRequestController extends Controller
                 'data' => $offers,
             ]);
         } catch (\Exception $e) {
+            report($e);
             return response()->json([
                 'success' => false,
                 'error' => 'An issue occured ' . $e->getMessage(),
@@ -250,6 +256,7 @@ class OfferRequestController extends Controller
 
             ]);
         } catch (\Exception $e) {
+            report($e);
             return response()->json([
                 'success' => false,
                 'error' => 'An issue occured ' . $e->getMessage(),

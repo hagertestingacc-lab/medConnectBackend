@@ -33,6 +33,7 @@ class CustomRequestController extends Controller
                 "message" => "custom request created successfully",
             ]);
         } catch (\Exception $e) {
+            report($e);
             return response()->json([
                 "success" => false,
                 "error" => "An issue occured " . $e->getMessage(),
@@ -59,6 +60,7 @@ class CustomRequestController extends Controller
                 "total" => $cutomRequest->total(),
             ]);
         } catch (\Exception $e) {
+            report($e);
             return response()->json([
                 "success" => false,
                 "error" => "An issue occured " . $e->getMessage(),
@@ -88,6 +90,7 @@ class CustomRequestController extends Controller
                 "total" => $cutomRequest->total(),
             ]);
         } catch (\Exception $e) {
+            report($e);
             return response()->json([
                 "success" => false,
                 "error" => "An issue occured " . $e->getMessage(),
@@ -112,6 +115,7 @@ class CustomRequestController extends Controller
                 "total" => $cutomRequest->total(),
             ]);
         } catch (\Exception $e) {
+            report($e);
             return response()->json([
                 "success" => false,
                 "error" => "An issue occured " . $e->getMessage(),
@@ -149,6 +153,7 @@ class CustomRequestController extends Controller
                 "message" => "custom requests cancelled ",
             ], 200);
         } catch (\Exception $e) {
+            report($e);
             return response()->json([
                 "success" => false,
                 "error" => "An issue occured " . $e->getMessage(),
@@ -180,6 +185,7 @@ class CustomRequestController extends Controller
                 "message" => "custom requests deleted successfully",
             ], 200);
         } catch (\Exception $e) {
+            report($e);
             return response()->json([
                 "success" => false,
                 "error" => "An issue occured " . $e->getMessage(),

@@ -38,6 +38,7 @@ class CategoryController extends Controller
                 "message" => "Category created successfully",
             ], 201);
         } catch (\Exception $e) {
+            report($e);
 
             if (!empty($image)) {
                 $Cloudinary = new Cloudinary();
@@ -83,6 +84,7 @@ class CategoryController extends Controller
                 "message" => "Category updated successfully",
             ], 200);
         } catch (\Exception $e) {
+            report($e);
             return  response()->json([
                 "success" => false,
                 "error" => "An issue occured , please try again" . $e->getMessage(),
@@ -115,6 +117,7 @@ class CategoryController extends Controller
                 "message" => "Category deleted successfully",
             ], 200);
         } catch (\Exception $e) {
+            report($e);
             return  response()->json([
                 "success" => false,
                 "error" => "An issue occured , please try again" . $e->getMessage(),
@@ -150,6 +153,7 @@ class CategoryController extends Controller
                 "total" => $category->total(),
             ], 200);
         } catch (\Exception $e) {
+            report($e);
 
             return  response()->json([
                 "success" => false,
@@ -177,6 +181,7 @@ class CategoryController extends Controller
 
             ], 200);
         } catch (\Exception $e) {
+            report($e);
             return  response()->json([
                 "success" => false,
                 "error" => "An issue occured , please try again" . $e->getMessage(),
@@ -213,6 +218,7 @@ class CategoryController extends Controller
                 "total" => $category->total(),
             ], 200);
         } catch (\Exception $e) {
+            report($e);
 
             return  response()->json([
                 "success" => false,
@@ -239,6 +245,7 @@ class CategoryController extends Controller
 
             ], 200);
         } catch (\Exception $e) {
+            report($e);
             return  response()->json([
                 "success" => false,
                 "error" => "An issue occured , please try again" . $e->getMessage(),

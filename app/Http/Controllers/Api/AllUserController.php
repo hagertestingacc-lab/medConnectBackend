@@ -37,6 +37,7 @@ class AllUserController extends Controller
                 ]
             ], 200);
         } catch (\Exception $e) {
+            report($e);
             return response()->json([
                 "success" => false,
                 "error" => "An issue occured " . $e->getMessage(),
@@ -58,6 +59,7 @@ class AllUserController extends Controller
                 "data" => (new DoctorAccountResource($user))->resolve()
             ], 200);
         } catch (\Exception $e) {
+            report($e);
             return response()->json([
                 "success" => false,
                 "error" => "An issue occured " . $e->getMessage(),
@@ -76,6 +78,7 @@ class AllUserController extends Controller
                 "message" => "address updated successfully",
             ], 200);
         } catch (\Exception $e) {
+            report($e);
             return response()->json([
                 "success" => false,
                 "error" => "An issue occured " . $e->getMessage(),
@@ -125,6 +128,7 @@ class AllUserController extends Controller
                 ]
             ], 200);
         } catch (\Exception $e) {
+            report($e);
             return response()->json([
                 'success' => false,
                 'error' => 'An issue occured ' . $e->getMessage(),
@@ -164,6 +168,7 @@ class AllUserController extends Controller
                 ]
             ], 200);
         } catch (\Exception $e) {
+            report($e);
             return response()->json([
                 'success' => false,
                 'error' => 'An issue occured ' . $e->getMessage(),

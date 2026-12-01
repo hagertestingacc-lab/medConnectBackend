@@ -31,6 +31,7 @@ class DoctorLicenseController extends Controller
         
     }
     catch(\Exception $e){
+          report($e);
           return response()->json([
         "success"=>false,
         "error"=>"An issue occured ".$e->getMessage(),

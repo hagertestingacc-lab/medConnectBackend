@@ -31,6 +31,7 @@ class SupplierController extends Controller
                 'data' => new SupplierResource($supplier)
             ], 200);
         } catch (\Exception $e) {
+            report($e);
             return response()->json([
                 'success' => false,
                 'error' => 'An issue occured while fetching the profile, please try again ' . $e->getMessage()
@@ -69,6 +70,7 @@ class SupplierController extends Controller
                 'message' => 'Supplier status updated successfully'
             ], 200);
         } catch (\Exception $e) {
+            report($e);
             return  response()->json([
                 "success" => false,
                 "message" => "An issue occured while updating, please try again" . $e->getMessage(),
@@ -97,6 +99,7 @@ class SupplierController extends Controller
 
             ], 200);
         } catch (\Exception $e) {
+            report($e);
 
             return  response()->json([
                 "success" => false,
@@ -129,6 +132,7 @@ class SupplierController extends Controller
 
             ], 200);
         } catch (\Exception $e) {
+            report($e);
 
             return  response()->json([
                 "success" => false,
@@ -159,6 +163,7 @@ class SupplierController extends Controller
 
             ], 200);
         } catch (\Exception $e) {
+            report($e);
 
             return  response()->json([
                 "success" => false,

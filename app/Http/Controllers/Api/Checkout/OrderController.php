@@ -55,6 +55,7 @@ class OrderController extends Controller
                 'total' => $orders->total(),
             ]);
         } catch (\Exception $e) {
+            report($e);
             return response()->json([
                 'success' => false,
                 'error' => 'An issue occurred: ' . $e->getMessage(),
@@ -303,6 +304,7 @@ public function supplierShow(Request $request, Order $order)
                 ],
             ]);
         } catch (\Exception $e) {
+            report($e);
             return response()->json([
                 'success' => false,
                 'error' => 'An issue occurred: ' . $e->getMessage(),
@@ -341,6 +343,7 @@ public function supplierShow(Request $request, Order $order)
                 'message' => 'order updated successfully',
             ]);
         } catch (\Exception $e) {
+            report($e);
             return response()->json([
                 'success' => false,
                 'error'   => 'An issue occurred: ' . $e->getMessage(),
@@ -392,6 +395,7 @@ public function supplierShow(Request $request, Order $order)
                 'order_status' => $order->status,
             ]);
         } catch (\Exception $e) {
+            report($e);
             return response()->json([
                 'success' => false,
                 'error'   => 'An issue occurred: ' . $e->getMessage(),

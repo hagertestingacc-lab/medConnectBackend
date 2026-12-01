@@ -34,6 +34,7 @@ class DoctorAuthController extends Controller
              201);
 
         } catch (\Exception $e) {
+            report($e);
             return $response->errorResponseMessage($e->getMessage()
             , $e->getCode()?? 500);
 
@@ -94,6 +95,7 @@ $doctorData =  Doctor::with(['doctorLicense', 'allUser'])
                     200);
 
     } catch (\Exception $e) {
+      report($e);
       return $response->errorResponseMessage("An issue occured while logging, please try again".$e->getMessage() , 500);
 
 

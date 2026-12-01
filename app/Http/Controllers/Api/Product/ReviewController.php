@@ -33,6 +33,7 @@ class ReviewController extends Controller
                 with("doctor:id,user_table_id,profile_image_url","doctor.allUser:id,fullname")->get(),
             ], 200);
         } catch (\Exception $e) {
+            report($e);
             return response()->json([
                 'success' => false,
                 'error' => 'An issue occured ' . $e->getMessage(),
@@ -72,6 +73,7 @@ class ReviewController extends Controller
                 'data' => $review,
             ], 201);
         } catch (\Exception $e) {
+            report($e);
             return response()->json([
                 'success' => false,
                 'error' => 'An issue occured ' . $e->getMessage(),
@@ -98,6 +100,7 @@ class ReviewController extends Controller
                 'message' => 'Review deleted successfully.',
             ]);
         } catch (\Exception $e) {
+            report($e);
             return response()->json([
                 'success' => false,
                 'error' => 'An issue occured ' . $e->getMessage(),

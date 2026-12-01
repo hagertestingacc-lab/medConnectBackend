@@ -22,6 +22,7 @@ $accessToken = $request->user()->currentAccessToken();
             ],200); 
 }
 catch (\Exception $e) {
+      report($e);
       return  response()->json([
                 "success"=>false,
              "error"=>"An issue occured while logging out:".$e->getMessage(),

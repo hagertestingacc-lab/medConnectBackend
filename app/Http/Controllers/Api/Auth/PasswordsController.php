@@ -38,6 +38,7 @@ if(!$user)
       ],200);
 }
 catch (\Exception $e) {
+      report($e);
       return  response()->json([
                 "success"=>false,
                 "error"=>"An issue occured , please try again ".$e->getMessage(),
@@ -81,6 +82,7 @@ $token = $user->createToken("auth-token" , ["resetPassword"] , now()->addMinutes
 
 }
 catch (\Exception $e) {
+      report($e);
       return  response()->json([
                 "success"=>false,
                 "error"=>"An issue occured , please try again".$e->getMessage(),
@@ -118,6 +120,7 @@ $request->user()->tokens()->delete();
             ],201);
 }
 catch (\Exception $e) {
+      report($e);
       return  response()->json([
                 "success"=>false,
                 "error"=>"An issue occured , please try again".$e->getMessage(),

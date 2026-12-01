@@ -304,6 +304,7 @@ class PaymentController extends Controller
         return $this->handlePaymentUpdate($order, $status);
 
     } catch (\Exception $e) {
+        report($e);
         return response()->json([
             'success' => false,
             'error' => 'An issue occured ' . $e->getMessage(),

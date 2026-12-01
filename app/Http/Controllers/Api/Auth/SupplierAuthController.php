@@ -35,6 +35,7 @@ return response()->json(
         }
         catch(\Exception $e)
         {
+      report($e);
       return response()->json(
         [
        "success"=>false,
@@ -113,6 +114,7 @@ $supplierData =  Supplier::with([ 'allUser'])
              'token'=>$token
             ],200);
     } catch (\Exception $e) {
+      report($e);
 
       return  response()->json([
                 "success"=>false,

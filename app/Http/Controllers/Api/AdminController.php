@@ -46,6 +46,7 @@ return [
 
     }
 catch (\Exception $e) {
+      report($e);
       return  response()->json([
                 "success"=>false,
                 "error"=>"An issue occured while registering, please try again".$e->getMessage(),
@@ -87,6 +88,7 @@ catch (\Exception $e) {
 
 
     } catch (\Exception $e) {
+      report($e);
       return  response()->json([
                 "success"=>false,
                 "error"=>"An issue occured while logging, please try again".$e->getMessage(),

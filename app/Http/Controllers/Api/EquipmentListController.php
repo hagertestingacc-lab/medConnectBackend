@@ -38,6 +38,7 @@ class EquipmentListController extends Controller
                 }),
             ]);
         } catch (\Exception $e) {
+            report($e);
             return response()->json([
                 'success' => false,
                 'error' => $e->getMessage(),
@@ -76,6 +77,7 @@ class EquipmentListController extends Controller
                 'data' => $list,
             ], 201);
         } catch (\Exception $e) {
+            report($e);
             return response()->json([
                 'success' => false,
                 'error' => $e->getMessage(),
@@ -130,6 +132,7 @@ class EquipmentListController extends Controller
                 ],
             ]);
         } catch (\Exception $e) {
+            report($e);
             return response()->json([
                 'success' => false,
                 'error' => $e->getMessage(),
@@ -174,6 +177,7 @@ class EquipmentListController extends Controller
                 'data' => $list,
             ]);
         } catch (\Exception $e) {
+            report($e);
             return response()->json([
                 'success' => false,
                 'error' => $e->getMessage(),
@@ -207,6 +211,7 @@ class EquipmentListController extends Controller
                 'message' => 'Equipment list deleted.',
             ]);
         } catch (\Exception $e) {
+            report($e);
             return response()->json([
                 'success' => false,
                 'error' => $e->getMessage(),
@@ -263,6 +268,7 @@ class EquipmentListController extends Controller
                 'data' => $data,
             ]);
         } catch (\Exception $e) {
+            report($e);
             return response()->json([
                 'success' => false,
                 'error' => $e->getMessage(),
@@ -324,6 +330,7 @@ class EquipmentListController extends Controller
                 'data' => $item,
             ], 201);
         } catch (\Exception $e) {
+            report($e);
             return response()->json([
                 'success' => false,
                 'error' => $e->getMessage(),
@@ -366,6 +373,7 @@ class EquipmentListController extends Controller
                 'message' => 'Item removed from list.',
             ]);
         } catch (\Exception $e) {
+            report($e);
             return response()->json([
                 'success' => false,
                 'error' => $e->getMessage(),
@@ -399,6 +407,7 @@ class EquipmentListController extends Controller
                 'in_list' => $exists,
             ]);
         } catch (\Exception $e) {
+            report($e);
             return response()->json([
                 'success' => false,
                 'error' => $e->getMessage(),
