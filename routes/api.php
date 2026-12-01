@@ -21,6 +21,7 @@ use App\Http\Controllers\Api\SupplierController;
 use App\Http\Controllers\Api\VerificationDoctorController;
 use App\Http\Controllers\Api\Checkout\PaymentController;
 use App\Http\Controllers\Api\EquipmentListController;
+use App\Http\Middleware\DumpRequestData;
 use App\Http\Requests\CustomRequestRequest;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Http\Request;
@@ -197,7 +198,7 @@ Route::prefix("v1")->group(function () {
     Route::post("/otp/verify", [PasswordsController::class, 'verifyOtp']);
 
 
-    Route::middleware('auth:sanctum')->group(function () {
+    Route::middleware([DumpRequestData::class, 'auth:sanctum'])->group(function () {
 
         Route::post("/password/reset", [PasswordsController::class, 'resetPasswords'])->middleware("passwordAuth");
 
