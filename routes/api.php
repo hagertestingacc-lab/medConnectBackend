@@ -1,27 +1,27 @@
 <?php
 
-use App\Http\Controllers\api\AdminController;
-use App\Http\Controllers\api\AllUserController;
-use App\Http\Controllers\api\CategoryController;
-use App\Http\Controllers\api\Auth\DoctorAuthController;
-use App\Http\Controllers\api\Auth\LogoutController;
-use App\Http\Controllers\api\ChatController;
-use App\Http\Controllers\api\customRequest\customRequestController;
-use App\Http\Controllers\api\customRequest\OfferRequestController;
-use App\Http\Controllers\api\DoctorLicenseController;
-use App\Http\Controllers\api\Auth\SupplierAuthController;
-use App\Http\Controllers\api\checkout\CartController;
-use App\Http\Controllers\api\checkout\OrderController;
-use App\Http\Controllers\api\Auth\PasswordsController;
-use App\Http\Controllers\api\product\ProductController;
-use App\Http\Controllers\api\product\ProductImage;
-use App\Http\Controllers\api\product\ReviewController;
-use App\Http\Controllers\api\RestockNotificationController;
-use App\Http\Controllers\api\SupplierController;
-use App\Http\Controllers\api\VerificationDoctorController;
-use App\Http\Controllers\api\checkout\PaymentController;
-use App\Http\Controllers\api\EquipmentListController;
-use App\Http\Requests\customRequest;
+use App\Http\Controllers\Api\AdminController;
+use App\Http\Controllers\Api\AllUserController;
+use App\Http\Controllers\Api\CategoryController;
+use App\Http\Controllers\Api\Auth\DoctorAuthController;
+use App\Http\Controllers\Api\Auth\LogoutController;
+use App\Http\Controllers\Api\ChatController;
+use App\Http\Controllers\Api\CustomRequest\CustomRequestController;
+use App\Http\Controllers\Api\CustomRequest\OfferRequestController;
+use App\Http\Controllers\Api\DoctorLicenseController;
+use App\Http\Controllers\Api\Auth\SupplierAuthController;
+use App\Http\Controllers\Api\Checkout\CartController;
+use App\Http\Controllers\Api\Checkout\OrderController;
+use App\Http\Controllers\Api\Auth\PasswordsController;
+use App\Http\Controllers\Api\Product\ProductController;
+use App\Http\Controllers\Api\Product\ProductImage;
+use App\Http\Controllers\Api\Product\ReviewController;
+use App\Http\Controllers\Api\RestockNotificationController;
+use App\Http\Controllers\Api\SupplierController;
+use App\Http\Controllers\Api\VerificationDoctorController;
+use App\Http\Controllers\Api\Checkout\PaymentController;
+use App\Http\Controllers\Api\EquipmentListController;
+use App\Http\Requests\CustomRequest;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Http\Request;
 use Illuminate\Foundation\Auth\EmailVerificationRequest;
@@ -177,9 +177,6 @@ Route::prefix('v1/restock-notification')->middleware(['auth:sanctum'])->group(fu
         Route::get('/is-notify/{product}', [RestockNotificationController::class, 'isNotify']);
     });
 
-    /*  Route::middleware('supplierAuth')->group(function () {
-        Route::post('/notify/{product}', [RestockNotificationController::class, 'notify']);
-    }); */
 });
 
 Route::prefix('v1/cart')->middleware(['auth:sanctum', 'doctorAuth'])->group(function () {
@@ -187,8 +184,6 @@ Route::prefix('v1/cart')->middleware(['auth:sanctum', 'doctorAuth'])->group(func
     Route::post('/add/{product}', [CartController::class, 'addItem']);
     Route::post('/update/{cart}', [CartController::class, 'updateQuantity']);
     Route::delete('/delete/{cart}', [CartController::class, 'deleteItem']);
-    /* Route::post('/update-dates/{cart}', [CartController::class, 'updateRentalDates']);
- */
 });
 
 Route::post("v1/validateRent/{product}", [CartController::class, "validateRent"])->middleware(["auth:sanctum"]);
@@ -218,19 +213,19 @@ Route::prefix("v1/customRequest")->group(function () {
 
         Route::middleware("doctorAuth")->group(
             function () {
-                Route::post("/create", [customRequestController::class, 'create']);
-                Route::get("/doctor/show", [customRequestController::class, 'showBydoctor']);
-                Route::post("/cancel/{customRequest}", [customRequestController::class, 'cancel']);
-                Route::delete("/delete/{customRequest}", [customRequestController::class, 'delete']);
+                Route::post("/create", [CustomRequestController::class, 'create']);
+                Route::get("/doctor/show", [CustomRequestController::class, 'showBydoctor']);
+                Route::post("/cancel/{customRequest}", [CustomRequestController::class, 'cancel']);
+                Route::delete("/delete/{customRequest}", [CustomRequestController::class, 'delete']);
             }
         );
         Route::middleware("supplierAuth")->group(
             function () {
-                Route::get("/supplier/show", [customRequestController::class, 'showForSupplier']);
+                Route::get("/supplier/show", [CustomRequestController::class, 'showForSupplier']);
             }
         );
         Route::middleware("adminAuth")->group(function () {
-            Route::get("/admin/show", [customRequestController::class, 'showAll']); //unTested
+            Route::get("/admin/show", [CustomRequestController::class, 'showAll']); //unTested
         });
     });
 });
@@ -267,7 +262,7 @@ Route::prefix("v1/product/review")->middleware(['auth:sanctum', 'doctorAuth'])->
 
 Route::prefix("v1/payment")->middleware(["auth:sanctum", "doctorAuth"])->group(function () {
     Route::get("/methods", [PaymentController::class, 'getMethods']);
-    Route::post("/", [PaymentController::class, 'excutePayment']);
+    Route::post("/", [PaymentController::class, 'executePayment']);
     Route::post("/extend-rent", [PaymentController::class, 'excuteExtendRentalPayment']);
 });
 
@@ -300,16 +295,6 @@ Route::get('/payment/success', function () {
 Route::get('/payment/failed', function () {
     return view('payment.failed');
 });
-// Protected routes (require verified email)
-/* Route::get('/profile', function () {
-
-
-
-})->middleware(['auth', 'verified']);
-*//*
-Route::post("/doctor/register",[AuthController::class,'register'])
-->middleware(doctorLicenseChecker::class); */
-
 Route::prefix("v1/equipment-list")->middleware(['auth:sanctum', 'doctorAuth'])->group(function () {
     Route::get('/', [EquipmentListController::class, 'index']);
     Route::post('/', [EquipmentListController::class, 'store']);
@@ -332,11 +317,3 @@ Route::prefix("v1/conversations")->middleware('auth:sanctum')->group(function ()
     Route::post('/messages',   [ChatController::class, 'sendMessage']);
     Route::patch('{id}/read',   [ChatController::class, 'markAsRead']);
 });
-/*
-
-
-Route::get('/email/verify/{id}/{hash}', function (EmailVerificationRequest $request) {
-$request->fulfill();
-return redirect('/home');
-})->middleware(['auth', 'signed'])->name('verification.verify');
-*/
