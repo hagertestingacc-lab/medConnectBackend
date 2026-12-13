@@ -21,7 +21,6 @@ use App\Http\Controllers\Api\SupplierController;
 use App\Http\Controllers\Api\VerificationDoctorController;
 use App\Http\Controllers\Api\Checkout\PaymentController;
 use App\Http\Controllers\Api\EquipmentListController;
-use App\Http\Middleware\DumpRequestData;
 use App\Http\Requests\CustomRequestRequest;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Http\Request;
@@ -264,7 +263,7 @@ Route::prefix("v1/product/review")->middleware(['auth:sanctum', 'doctorAuth'])->
 Route::prefix("v1/payment")->middleware(["auth:sanctum", "doctorAuth"])->group(function () {
     Route::get("/methods", [PaymentController::class, 'getMethods']);
     Route::post("/", [PaymentController::class, 'executePayment']);
-    Route::post("/extend-rent", [PaymentController::class, 'excuteExtendRentalPayment']);
+    Route::post("/extend-rent", [PaymentController::class, 'executeExtendRentalPayment']);
 });
 
 

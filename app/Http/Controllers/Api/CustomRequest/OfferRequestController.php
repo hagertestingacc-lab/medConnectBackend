@@ -226,7 +226,7 @@ class OfferRequestController extends Controller
         $validated = $request->validated();
         try {
 
-            $this->authorize("offerResponceDoctor", $offerRequest);
+            $this->authorize("offerResponseDoctor", $offerRequest);
             $customRequest = $offerRequest->customRequest;
 
 

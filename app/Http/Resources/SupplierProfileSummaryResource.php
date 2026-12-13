@@ -9,13 +9,21 @@ use Illuminate\Http\Resources\Json\JsonResource;
 
 class SupplierProfileSummaryResource extends JsonResource
 {
+    private ?array $conversationIds;
+
+    public function __construct($resource, ?array $conversationIds = null)
+    {
+        parent::__construct($resource);
+        $this->conversationIds = $conversationIds;
+    }
+
     public function toArray(Request $request): array
     {
         $supplier = $this->resource;
 
         return [
             'id' => $supplier->id,
-            'allUser_id' => $supplier->allUser?->id,
+            'allUser_id' => $supplier->user_table_id,
             'company_name' => $supplier->company_name,
             'company_image_url' => $supplier->company_image_url,
             'certificate_name' => $supplier->certificate_name,
@@ -26,20 +34,15 @@ class SupplierProfileSummaryResource extends JsonResource
     private function resolveConversationId(Supplier $supplier, Request $request): ?int
     {
         $user = $request->user();
-        $user2 = $supplier->allUser;
+        $userId = $supplier->user_table_id;
 
-        if (!$user || !$user2?->id) {
+        if (!$user || !$userId) {
             return null;
         }
 
-        $conversation = Conversation::where(function ($query) use ($user, $user2) {
-            $query->where('participant_one', $user->id)
-                ->where('participant_two', $user2->id);
-        })->orWhere(function ($query) use ($user, $user2) {
-            $query->where('participant_one', $user2->id)
-                ->where('participant_two', $user->id);
-        })->first();
+        $conversationIds = $this->conversationIds
+            ?? Conversation::mapExistingIds($user->id, [$userId]);
 
-        return $conversation?->id ?? null;
+        return $conversationIds[$userId] ?? null;
     }
 }

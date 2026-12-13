@@ -128,7 +128,7 @@ class PaymentController extends Controller
         return response()->json($decodedResponse, $httpCode);
     }
 
-    public function excuteExtendRentalPayment(ExtendRentalPaymentRequest $request)
+    public function executeExtendRentalPayment(ExtendRentalPaymentRequest $request)
     {
         $validated = $request->validated();
 

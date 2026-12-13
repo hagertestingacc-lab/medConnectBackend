@@ -8,7 +8,7 @@ use App\Http\Requests\supplierDataRequest;
 use App\Http\Resources\SupplierResource;
 use App\Models\AllUserPart\AllUser;
 use App\Models\SupplierPart\Supplier;
-use App\Rules\Supplier\SupplierRegisteration;
+use App\Rules\Supplier\SupplierRegistration;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
 
@@ -21,7 +21,7 @@ class SupplierAuthController extends Controller
         {
       $validated = $request->validated();
 
- $newSupplier = SupplierRegisteration::register($request,$validated);
+ $newSupplier = SupplierRegistration::register($request,$validated);
 
 return response()->json(
         [

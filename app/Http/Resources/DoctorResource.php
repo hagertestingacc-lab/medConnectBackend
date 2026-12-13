@@ -33,8 +33,6 @@ class DoctorResource extends JsonResource
 
     // Nested resources for relationships
     'doctor_license'     => new DoctorLicenseResource($this->doctorLicense),   // assuming relation is 'doctorLicense'
-/*     'doctor_addresses'   => DoctorAddressResource::collection($this->doctorAddresses), // assuming relation is 'doctorAddresses'
- */
 
 
         ];

@@ -1,6 +1,5 @@
 <?php
 
-use App\Http\Middleware\DumpRequestData;
 use App\Http\Middleware\RequestLoggingMiddleware;
 use App\Support\LogSanitizer;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
@@ -33,11 +32,6 @@ $app = Application::configure(basePath: dirname(__DIR__))
             'isProductExists' => \App\Http\Middleware\isProductExists::class,
             'CancelExpiredOrders' => \App\Http\Middleware\CancelExpiredOrders::class,
         ]);
-
-        $middleware->prependToPriorityList(
-            \Illuminate\Contracts\Auth\Middleware\AuthenticatesRequests::class,
-            DumpRequestData::class
-        );
 
         $middleware->append(RequestLoggingMiddleware::class);
     })

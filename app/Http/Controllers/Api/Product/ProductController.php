@@ -13,6 +13,7 @@ use App\Http\Requests\productRequest;
 use App\Http\Requests\productUpdateRequest;
 use App\Http\Requests\showParams;
 use App\Models\Category;
+use App\Models\Chat\Conversation;
 use App\Models\ProductPart\Product;
 use App\Models\SupplierPart\Supplier;
 use App\Notifications\CustomNotification;
@@ -222,10 +223,22 @@ class ProductController extends Controller
                 ->orderBy($sort_by, $sort_order)
                 ->paginate($per_page);
 
+            $conversationIds = Conversation::mapExistingIds(
+                $request->user()->id,
+                $products->getCollection()->map(
+                    fn (Product $product) => $product->supplier?->user_table_id
+                )
+            );
+
             return response()->json([
                 "success" => true,
                 "message" => "products retrieved successfully",
-                "data" => DoctorProductResource::collection($products->items())->resolve(),
+                "data" => $products->getCollection()
+                    ->map(fn (Product $product) => (new DoctorProductResource(
+                        $product,
+                        $conversationIds
+                    ))->resolve($request))
+                    ->all(),
                 "last_page" => $products->lastPage(),
                 "per_page" => $products->perPage(),
                 "total" => $products->total(),
@@ -454,7 +467,13 @@ class ProductController extends Controller
             return response()->json([
                 "success" => true,
                 "message" => "supplier products retrieved successfully",
-                "supplier" => (new SupplierProfileSummaryResource($supplier))->resolve(),
+                "supplier" => (new SupplierProfileSummaryResource(
+                    $supplier,
+                    Conversation::mapExistingIds(
+                        $request->user()->id,
+                        [$supplier->user_table_id]
+                    )
+                ))->resolve($request),
                 "data" => ProductResource::collection($products->items())->resolve(),
                 "last_page" => $products->lastPage(),
                 "per_page" => $products->perPage(),

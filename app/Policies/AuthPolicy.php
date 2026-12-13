@@ -40,7 +40,7 @@ class AuthPolicy
         echo $user->doctor->id;
         return   $user->doctor->id ==  $customRequest->doctor_id;
     }
-    public function offerResponceDoctor(AllUser $user,OfferRequest $offerRequest)
+    public function offerResponseDoctor(AllUser $user,OfferRequest $offerRequest)
     {
         return   $user->doctor->id ==  $offerRequest->customRequest->doctor_id;
     }
