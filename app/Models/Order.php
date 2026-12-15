@@ -161,7 +161,10 @@ class Order extends Model
    protected function cancelAndRestock(): bool
     {
         $result = DB::transaction(function () {
-            $items = $this->items()->lockForUpdate()->get();
+            $items = $this->items()
+                ->lockForUpdate()
+                ->with($this->order_type === "rental" ? 'product.rentalDetails' : 'product')
+                ->get();
 
             if ($this->order_type == "sale") {
                 foreach ($items as $item) {

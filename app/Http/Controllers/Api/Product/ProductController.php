@@ -140,7 +140,9 @@ class ProductController extends Controller
 
             // Check if stock is being updated and current stock is zero
             if (isset($validated['stock']) && $product->stock == 0) {
-                $notifications = $product->restockNotifications;
+                $notifications = $product->restockNotifications()
+                    ->with('doctor.allUser')
+                    ->get();
                 foreach ($notifications as $notification) {
                     $notification->doctor->allUser->notifyNow(new CustomNotification("Product {$product->name} has been restocked."));
                 }

@@ -45,7 +45,7 @@ class CartController extends Controller
 
             $deletedItems =  $doctor->cart()->whereHas("product", function ($q) {
                 $q->where("is_archive", true)->orwhere("stock", "<=", 0);
-            })->get();
+            })->with("product")->get();
             $deletedNames = $deletedItems->pluck("product.name")->join(", ");
 
 
