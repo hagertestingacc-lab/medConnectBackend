@@ -8,6 +8,7 @@ use App\Http\Requests\OrderCreateRequest;
 use App\Models\ExtendRent;
 use App\Models\Order;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 
 class PaymentController extends Controller
@@ -276,8 +277,6 @@ class PaymentController extends Controller
     try {
         Log::info('Fawaterk webhook received', $request->all());
 
-        Order::cancelExpiredPendingOrders();
-
       $status = match ($validated["invoice_status"]) {
             "paid" => "paid",
             "failed" => "cancelled",
@@ -291,7 +290,7 @@ class PaymentController extends Controller
                 if ($status === 'paid') {
                     $extendRent->item->order->confirmExtension($extendRent->item_id, $extendRent);
                 }
-            });
+            }, $validated["invoice_key"]);
         } 
 
         // Fall back to a regular order payment
@@ -301,7 +300,7 @@ class PaymentController extends Controller
             return response()->json(['error' => 'Order not found'], 404);
         }
 
-        return $this->handlePaymentUpdate($order, $status);
+        return $this->handlePaymentUpdate($order, $status, null, $validated["invoice_key"]);
 
     } catch (\Exception $e) {
         report($e);
@@ -312,11 +311,68 @@ class PaymentController extends Controller
     }
 }
 
-private function handlePaymentUpdate($model, string $status, ?callable $onPaid = null)
+private function handlePaymentUpdate($model, string $status, ?callable $onPaid, string $invoiceKey)
 {
-    $model->update(['status' => $status]);
+    $shouldRunOnPaid = false;
 
-    if ($status === 'paid' && $onPaid) {
+    $model = DB::transaction(function () use ($model, $status, $invoiceKey, &$shouldRunOnPaid) {
+        if ($model instanceof Order) {
+            $lockedModel = Order::whereKey($model->getKey())
+                ->lockForUpdate()
+                ->first();
+
+            if ($lockedModel === null) {
+                return $model;
+            }
+
+            if ($status === 'paid') {
+                if ($lockedModel->status === 'cancelled') {
+                    report(new \RuntimeException(
+                        "Payment received for cancelled order #{$lockedModel->id} (invoice {$invoiceKey})"
+                    ));
+                } elseif ($lockedModel->status === 'pending') {
+                    $lockedModel->update(['status' => 'paid']);
+                    $shouldRunOnPaid = true;
+                }
+            } else {
+                $lockedModel->update(['status' => $status]);
+            }
+
+            return $lockedModel;
+        }
+
+        if ($model instanceof ExtendRent) {
+            $lockedModel = ExtendRent::whereKey($model->getKey())
+                ->lockForUpdate()
+                ->first();
+
+            if ($lockedModel === null) {
+                return $model;
+            }
+
+            if ($status === 'paid') {
+                if ($lockedModel->status === 'cancelled') {
+                    $orderId = $lockedModel->item?->order_id ?? 'unknown';
+                    report(new \RuntimeException(
+                        "Payment received for cancelled rental extension for order #{$orderId} (invoice {$invoiceKey})"
+                    ));
+                } elseif ($lockedModel->status === 'pending') {
+                    $lockedModel->update(['status' => 'paid']);
+                    $shouldRunOnPaid = true;
+                }
+            } else {
+                $lockedModel->update(['status' => $status]);
+            }
+
+            return $lockedModel;
+        }
+
+        $model->update(['status' => $status]);
+
+        return $model;
+    });
+
+    if ($shouldRunOnPaid && $onPaid) {
         $onPaid();
     }
 
