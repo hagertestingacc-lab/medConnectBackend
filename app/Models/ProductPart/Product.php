@@ -8,6 +8,7 @@ use App\Models\SupplierPart\Supplier;
 use App\Models\EquipmentListItem;
 use App\Notifications\CustomNotification;
 use Carbon\Carbon;
+use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\DB;
 
@@ -43,15 +44,21 @@ class Product extends Model
         'updated_at'     => 'datetime',
     ];
 
-        protected static function booted()
+    protected function restockDate(): Attribute
     {
-        static::retrieved(function (Product $product) {
-            if ($product->restock_date && $product->restock_date->isPast()) {
-                $product->restock_date = null;
-                $product->saveQuietly();
+        return Attribute::make(
+            get: function ($value) {
+                if ($value === null) {
+                    return null;
+                }
+
+                $date = $this->asDate($value);
+
+                return $date->isPast() ? null : $date;
             }
-        });
+        );
     }
+
     public function supplier()
     {
         return $this->belongsTo(Supplier::class, 'supplier_id');
@@ -174,7 +181,10 @@ class Product extends Model
     {
         return $query->where('is_archive', false)
             ->where('stock', 0)
-            ->whereNull('restock_date')
+            ->where(function ($q) {
+                $q->whereNull('restock_date')
+                    ->orWhere('restock_date', '<', now());
+            })
             ->where(function ($q) {
                 $q->where('is_rentable', false)
                     ->orWhereHas('rentalDetails', function ($rq) {
