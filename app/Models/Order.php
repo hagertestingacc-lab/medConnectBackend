@@ -146,7 +146,7 @@ class Order extends Model
             return false;
         }
 
-        return $this->cancelAndRestock();
+        return $this->cancelAndRestock('pending');
     }
 
     public function cancelIfConfirmed(): bool
@@ -155,36 +155,59 @@ class Order extends Model
             return false;
         }
 
-        return $this->cancelAndRestock();
+        return $this->cancelAndRestock('confirmed');
     }
 
-   protected function cancelAndRestock(): bool
+    protected function cancelAndRestock(string $expectedStatus): bool
     {
-        $result = DB::transaction(function () {
-            $items = $this->items()
+        $result = DB::transaction(function () use ($expectedStatus) {
+            $order = $this->newQuery()
                 ->lockForUpdate()
-                ->with($this->order_type === "rental" ? 'product.rentalDetails' : 'product')
+                ->find($this->getKey());
+
+            if (!$order || $order->status !== $expectedStatus) {
+                return false;
+            }
+
+            $items = $order->items()
+                ->lockForUpdate()
+                ->with($order->order_type === "rental" ? 'product.rentalDetails' : 'product')
                 ->get();
 
-            if ($this->order_type == "sale") {
+            if ($order->order_type == "sale") {
                 foreach ($items as $item) {
-                    $item->product->lockForUpdate()->increment('stock', $item->quantity);
+                    if ($item->sub_status === 'cancelled') {
+                        continue;
+                    }
+
+                    $item->product()
+                        ->lockForUpdate()
+                        ->firstOrFail()
+                        ->increment('stock', $item->quantity);
                     $item->update(['sub_status' => 'cancelled']);
                 }
             }
 
-            if ($this->order_type == "rental") {
+            if ($order->order_type == "rental") {
                 foreach ($items as $item) {
-                    $item->product->rentalDetails->lockForUpdate()->increment('available_units', $item->quantity);
+                    if ($item->sub_status === 'cancelled') {
+                        continue;
+                    }
+
+                    $item->product->rentalDetails()
+                        ->lockForUpdate()
+                        ->firstOrFail()
+                        ->increment('available_units', $item->quantity);
                     $item->update(['sub_status' => 'cancelled']);
                 }
             }
 
-            $this->status = 'cancelled';
-            return $this->save();
+            $order->status = 'cancelled';
+            return $order->save();
         });
 
         if ($result) {
+            $this->status = 'cancelled';
             $this->notifyCancellation();
         }
 
@@ -356,11 +379,11 @@ private function sendExtensionEmails(OrderItem $item, ?int $extensionDays, Carbo
 
     public static function cancelExpiredPendingOrders(): int
     {
-        $orders = static::expiredPending()->lockForUpdate()->get();
+        $orders = static::expiredPending()->get();
         $count = 0;
         foreach ($orders as $order) {
             // re-check status in case another process already cancelled it
-            if ($order->status === 'pending' && $order->cancelAndRestock()) {
+            if ($order->status === 'pending' && $order->cancelAndRestock('pending')) {
                 $count++;
             }
         }
