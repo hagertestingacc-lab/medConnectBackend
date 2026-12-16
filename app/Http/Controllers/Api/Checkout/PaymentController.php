@@ -65,6 +65,7 @@ class PaymentController extends Controller
             "payment_method_id" => 2,
             "cartTotal" => $order->total,
             "currency" => "EGP",
+            "customExpireDate" => config('orders.invoice_expire'),
             "invoice_number" => $order->invoice_number,
             "customer" => [
                 "first_name" => $user->fullname,
@@ -163,6 +164,7 @@ class PaymentController extends Controller
             "payment_method_id" => 2,
             "cartTotal" => $extensionData['extension_price'],
             "currency" => "EGP",
+            "customExpireDate" => "+1 days",
             "invoice_number" => $order->invoice_number . "-EXT",
             "customer" => [
                 "first_name" => $user->fullname,
@@ -334,6 +336,10 @@ private function handlePaymentUpdate($model, string $status, ?callable $onPaid, 
                     $lockedModel->update(['status' => 'paid']);
                     $shouldRunOnPaid = true;
                 }
+            } elseif ($status === 'cancelled') {
+                if ($lockedModel->status === 'pending') {
+                    $lockedModel->cancelIfPending();
+                }
             } else {
                 $lockedModel->update(['status' => $status]);
             }
@@ -359,6 +365,16 @@ private function handlePaymentUpdate($model, string $status, ?callable $onPaid, 
                 } elseif ($lockedModel->status === 'pending') {
                     $lockedModel->update(['status' => 'paid']);
                     $shouldRunOnPaid = true;
+                }
+            } elseif ($status === 'cancelled') {
+                if ($lockedModel->status === 'pending') {
+                    $item = $lockedModel->item;
+                    $order = $item?->order;
+
+                    if ($order) {
+                        $order->cancelExtendRentalForItem($item);
+                        $lockedModel->refresh();
+                    }
                 }
             } else {
                 $lockedModel->update(['status' => $status]);

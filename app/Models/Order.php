@@ -222,7 +222,7 @@ class Order extends Model
 
         try {
             $this->doctor->allUser->notify(new CustomNotification(
-                "Your order #{$this->id} has been automatically cancelled because payment wasn't received within 15 minutes. Any reserved items have been released back to stock."
+                "Your order #{$this->id} has been automatically cancelled because payment wasn't received within " . config('orders.pending_expiry_minutes') . " minutes. Any reserved items have been released back to stock."
             ));
         } catch (\Throwable $e) {
             // don't let a mail failure roll back or break the cancellation flow
@@ -374,7 +374,7 @@ private function sendExtensionEmails(OrderItem $item, ?int $extensionDays, Carbo
       public function scopeExpiredPending($query)
     {
         return $query->where('status', 'pending')
-            ->where('created_at', '<=', now()->subMinutes(15));
+            ->where('created_at', '<=', now()->subMinutes(config('orders.pending_expiry_minutes')));
     }
 
     public static function cancelExpiredPendingOrders(): int
@@ -430,7 +430,7 @@ public static function cancelExpiredRentalPending(): int
 }
 
 // still on Order, but now takes the specific item
-protected function cancelExtendRentalForItem(OrderItem $item): bool
+public function cancelExtendRentalForItem(OrderItem $item): bool
 {
     $cancelled = DB::transaction(function () use ($item) {
         // lock the specific extend_rents row, not the order

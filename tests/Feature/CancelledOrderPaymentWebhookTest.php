@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Models\Order;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
@@ -85,5 +86,139 @@ class CancelledOrderPaymentWebhookTest extends TestCase
 
         $this->assertSame(12, (int) DB::table('product')->where('id', $productId)->value('stock'));
         $this->assertSame('cancelled', DB::table('orders')->where('id', $orderId)->value('status'));
+    }
+
+    public function test_pending_order_expiry_uses_configured_minutes(): void
+    {
+        config(['orders.pending_expiry_minutes' => 120]);
+        $now = now();
+
+        $expiredOrderId = DB::table('orders')->insertGetId([
+            'doctor_id' => null,
+            'order_type' => 'sale',
+            'status' => 'pending',
+            'invoice_key' => null,
+            'created_at' => $now->copy()->subMinutes(120),
+            'updated_at' => $now,
+        ]);
+        DB::table('orders')->insert([
+            'doctor_id' => null,
+            'order_type' => 'sale',
+            'status' => 'pending',
+            'invoice_key' => null,
+            'created_at' => $now->copy()->subMinutes(119),
+            'updated_at' => $now,
+        ]);
+
+        $this->assertSame([$expiredOrderId], Order::expiredPending()->pluck('id')->all());
+    }
+
+    public function test_failed_callback_cancels_pending_order_and_restores_stock_only_once(): void
+    {
+        $productId = DB::table('product')->insertGetId([
+            'stock' => 5,
+            'created_at' => now(),
+            'updated_at' => now(),
+        ]);
+        $orderId = DB::table('orders')->insertGetId([
+            'doctor_id' => null,
+            'order_type' => 'sale',
+            'status' => 'pending',
+            'invoice_key' => 'gateway-invoice-failed',
+            'created_at' => now(),
+            'updated_at' => now(),
+        ]);
+        DB::table('order_items')->insert([
+            'order_id' => $orderId,
+            'product_id' => $productId,
+            'quantity' => 3,
+            'sub_status' => 'confirmed',
+            'created_at' => now(),
+            'updated_at' => now(),
+        ]);
+
+        $callback = [
+            'invoice_key' => 'gateway-invoice-failed',
+            'invoice_status' => 'failed',
+        ];
+
+        $this->postJson('/api/webhook_json', $callback)
+            ->assertOk()
+            ->assertJsonPath('success', true)
+            ->assertJsonPath('data.status', 'cancelled');
+
+        $this->assertSame(8, (int) DB::table('product')->where('id', $productId)->value('stock'));
+        $this->assertSame('cancelled', DB::table('orders')->where('id', $orderId)->value('status'));
+        $this->assertSame(
+            'cancelled',
+            DB::table('order_items')->where('order_id', $orderId)->value('sub_status')
+        );
+
+        $stateAfterFirstCallback = [
+            DB::table('product')->where('id', $productId)->first(),
+            DB::table('orders')->where('id', $orderId)->first(),
+            DB::table('order_items')->where('order_id', $orderId)->first(),
+        ];
+
+        $this->postJson('/api/webhook_json', $callback)
+            ->assertOk()
+            ->assertJsonPath('success', true)
+            ->assertJsonPath('data.status', 'cancelled');
+
+        $this->assertEquals($stateAfterFirstCallback, [
+            DB::table('product')->where('id', $productId)->first(),
+            DB::table('orders')->where('id', $orderId)->first(),
+            DB::table('order_items')->where('order_id', $orderId)->first(),
+        ]);
+    }
+
+    public function test_failed_callback_cancels_pending_rental_extension(): void
+    {
+        $orderId = DB::table('orders')->insertGetId([
+            'doctor_id' => null,
+            'order_type' => 'rental',
+            'status' => 'paid',
+            'invoice_key' => null,
+            'created_at' => now(),
+            'updated_at' => now(),
+        ]);
+        $itemId = DB::table('order_items')->insertGetId([
+            'order_id' => $orderId,
+            'product_id' => 1,
+            'quantity' => 1,
+            'sub_status' => 'confirmed',
+            'created_at' => now(),
+            'updated_at' => now(),
+        ]);
+        DB::table('extend_rents')->insert([
+            'item_id' => $itemId,
+            'invoice_key' => 'gateway-extension-failed',
+            'status' => 'pending',
+            'created_at' => now(),
+            'updated_at' => now(),
+        ]);
+
+        $callback = [
+            'invoice_key' => 'gateway-extension-failed',
+            'invoice_status' => 'failed',
+        ];
+
+        $this->postJson('/api/webhook_json', $callback)
+            ->assertOk()
+            ->assertJsonPath('success', true)
+            ->assertJsonPath('data.status', 'cancelled');
+
+        $extensionAfterFirstCallback = DB::table('extend_rents')->where('item_id', $itemId)->first();
+        $this->assertSame('cancelled', $extensionAfterFirstCallback->status);
+
+        $this->postJson('/api/webhook_json', $callback)
+            ->assertOk()
+            ->assertJsonPath('success', true)
+            ->assertJsonPath('data.status', 'cancelled');
+
+        $this->assertEquals(
+            $extensionAfterFirstCallback,
+            DB::table('extend_rents')->where('item_id', $itemId)->first()
+        );
     }
 }
