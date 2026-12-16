@@ -172,6 +172,46 @@ class CancelledOrderPaymentWebhookTest extends TestCase
         ]);
     }
 
+    public function test_failed_callback_does_not_change_paid_order_or_stock(): void
+    {
+        $productId = DB::table('product')->insertGetId([
+            'stock' => 8,
+            'created_at' => now(),
+            'updated_at' => now(),
+        ]);
+        $orderId = DB::table('orders')->insertGetId([
+            'doctor_id' => null,
+            'order_type' => 'sale',
+            'status' => 'paid',
+            'invoice_key' => 'gateway-invoice-paid',
+            'created_at' => now(),
+            'updated_at' => now(),
+        ]);
+        DB::table('order_items')->insert([
+            'order_id' => $orderId,
+            'product_id' => $productId,
+            'quantity' => 3,
+            'sub_status' => 'confirmed',
+            'created_at' => now(),
+            'updated_at' => now(),
+        ]);
+
+        $this->postJson('/api/webhook_json', [
+            'invoice_key' => 'gateway-invoice-paid',
+            'invoice_status' => 'failed',
+        ])
+            ->assertOk()
+            ->assertJsonPath('success', true)
+            ->assertJsonPath('data.status', 'paid');
+
+        $this->assertSame(8, (int) DB::table('product')->where('id', $productId)->value('stock'));
+        $this->assertSame('paid', DB::table('orders')->where('id', $orderId)->value('status'));
+        $this->assertSame(
+            'confirmed',
+            DB::table('order_items')->where('order_id', $orderId)->value('sub_status')
+        );
+    }
+
     public function test_failed_callback_cancels_pending_rental_extension(): void
     {
         $orderId = DB::table('orders')->insertGetId([

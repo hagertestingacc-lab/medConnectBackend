@@ -315,6 +315,26 @@ class PaymentController extends Controller
 
 private function handlePaymentUpdate($model, string $status, ?callable $onPaid, string $invoiceKey)
 {
+    if ($status === 'cancelled' && $model instanceof Order) {
+        $model->cancelIfPending();
+        $model->refresh();
+
+        return response()->json(['success' => true, 'data' => $model]);
+    }
+
+    if ($status === 'cancelled' && $model instanceof ExtendRent) {
+        $item = $model->item;
+        $order = $item?->order;
+
+        if ($order) {
+            $order->cancelExtendRentalForItem($item);
+        }
+
+        $model->refresh();
+
+        return response()->json(['success' => true, 'data' => $model]);
+    }
+
     $shouldRunOnPaid = false;
 
     $model = DB::transaction(function () use ($model, $status, $invoiceKey, &$shouldRunOnPaid) {
@@ -335,10 +355,6 @@ private function handlePaymentUpdate($model, string $status, ?callable $onPaid, 
                 } elseif ($lockedModel->status === 'pending') {
                     $lockedModel->update(['status' => 'paid']);
                     $shouldRunOnPaid = true;
-                }
-            } elseif ($status === 'cancelled') {
-                if ($lockedModel->status === 'pending') {
-                    $lockedModel->cancelIfPending();
                 }
             } else {
                 $lockedModel->update(['status' => $status]);
@@ -365,16 +381,6 @@ private function handlePaymentUpdate($model, string $status, ?callable $onPaid, 
                 } elseif ($lockedModel->status === 'pending') {
                     $lockedModel->update(['status' => 'paid']);
                     $shouldRunOnPaid = true;
-                }
-            } elseif ($status === 'cancelled') {
-                if ($lockedModel->status === 'pending') {
-                    $item = $lockedModel->item;
-                    $order = $item?->order;
-
-                    if ($order) {
-                        $order->cancelExtendRentalForItem($item);
-                        $lockedModel->refresh();
-                    }
                 }
             } else {
                 $lockedModel->update(['status' => $status]);
