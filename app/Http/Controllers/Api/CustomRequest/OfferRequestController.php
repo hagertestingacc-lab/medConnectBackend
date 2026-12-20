@@ -183,7 +183,9 @@ class OfferRequestController extends Controller
             $this->authorize("offerSupplier", $offerRequest);
 
 
-            $offers = $offerRequest->with(["customRequest", "customRequest.doctor:id,user_table_id", "customRequest.doctor.allUser:id,email,fullname,address"])->get();
+            $offers = OfferRequest::whereKey($offerRequest->getKey())
+                ->with(["customRequest", "customRequest.doctor:id,user_table_id", "customRequest.doctor.allUser:id,email,fullname,address"])
+                ->get();
 
             return response()->json([
                 'success' => true,
