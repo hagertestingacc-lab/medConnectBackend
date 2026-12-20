@@ -4,6 +4,8 @@ namespace App\Models;
 
 use App\Models\DoctorPart\Doctor;
 use App\Models\ProductPart\Product;
+use App\Models\ProductPart\ProductRentalDetails;
+use App\Exceptions\InsufficientStockException;
 use App\Notifications\CustomNotification;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -38,54 +40,58 @@ class Order extends Model
 
     public static function makeCartOrder(Doctor $doctor, array $data)
     {
+        $items = $doctor->cart->sortBy('product_id')->values();
+        $total = $items->sum(fn ($item) => $item->product->price * $item->quantity);
 
-        $items = $doctor->cart->all();
+        try {
+            return DB::transaction(function () use ($doctor, $items, $total, $data) {
+                $payment_type = $data["payment_type"] == "cash" ? "confirmed" : "pending";
 
-        $total = $doctor->cart->sum(function ($item) {
-
-            return $item->product->price * $item->quantity;
-        });
-
-
-        return DB::transaction(function () use ($doctor, $items, $total, $data) {
-            $payment_type = $data["payment_type"] == "cash" ? "confirmed" : "pending";
-
-            $order = self::create([
-                'doctor_id' => $doctor->id,
-                'invoice_number' => "INV-" . time(),
-                'order_type' => "sale",
-                'subtotal' => $total,
-                'total' => $total,
-                "status" =>  $payment_type
-            ]);
-
-            foreach ($items as $item) {
-                $order->items()->create([
-                    'product_id' => $item['product_id'],
-                    'quantity' => $item['quantity'],
-                    'unit_price' => $item->product->price,
-                    'final_price' => $item->product->price * $item['quantity'],
-                    'rental_start' => $item['rental_start'] ?? null,
-                    'rental_end' => $item['rental_end'] ?? null,
-                    "sub_status" => $payment_type
+                $order = self::create([
+                    'doctor_id' => $doctor->id,
+                    'invoice_number' => "INV-" . time(),
+                    'order_type' => "sale",
+                    'subtotal' => $total,
+                    'total' => $total,
+                    "status" =>  $payment_type
                 ]);
 
-                // Decrease stock for the ordered product
-                $item->product->decrement('stock', $item['quantity']);
+                foreach ($items as $item) {
+                    $order->items()->create([
+                        'product_id' => $item['product_id'],
+                        'quantity' => $item['quantity'],
+                        'unit_price' => $item->product->price,
+                        'final_price' => $item->product->price * $item['quantity'],
+                        'rental_start' => $item['rental_start'] ?? null,
+                        'rental_end' => $item['rental_end'] ?? null,
+                        "sub_status" => $payment_type
+                    ]);
 
-                // Check if stock became 0 and update equipment list items
-                if ($item->product->stock == 0) {
-                    EquipmentListItem::where('product_id', $item->product->id)->update(['is_ava' => false]);
+                    $productId = $item['product_id'];
+                    $quantity = $item['quantity'];
+                    $updated = Product::where('id', $productId)
+                        ->where('stock', '>=', $quantity)
+                        ->decrement('stock', $quantity);
+
+                    if ($updated === 0) {
+                        throw new InsufficientStockException('Insufficient stock for purchase.');
+                    }
+
+                    if (Product::where('id', $productId)->value('stock') == 0) {
+                        EquipmentListItem::where('product_id', $productId)->update(['is_ava' => false]);
+                    }
                 }
-            }
 
-            $doctor->cart()->delete();
-            return ["success" => true, "data" => $order->load('items.product')];
-        });
+                $doctor->cart()->delete();
+                return ["success" => true, "data" => $order->load('items.product')];
+            });
+        } catch (InsufficientStockException $exception) {
+            return ["success" => false, "error" => $exception->getMessage()];
+        }
     }
-    public static function makeRentalOrder(Doctor $doctor, array $data)
+    public static function makeRentalOrder(Doctor $doctor, array $data, ?Product $product = null)
     {
-        $product = Product::where("id", $data['product_id'])->first();
+        $product = $product ?? Product::where("id", $data['product_id'])->first();
 
         if (!$product)
             return ["success" => false, "error" => "product not found"];
@@ -100,38 +106,45 @@ class Order extends Model
         $end = Carbon::parse($data['rental_end_date'])->startOfDay();
 
         $days = $start->diffInDays($end);
-        return DB::transaction(function () use ($doctor, $data, $product, $days) {
-            $payment_type = $data["payment_type"] == "cash" ? "confirmed" : "pending";
+        try {
+            return DB::transaction(function () use ($doctor, $data, $product, $days) {
+                $payment_type = $data["payment_type"] == "cash" ? "confirmed" : "pending";
 
+                $order = self::create([
+                    'doctor_id' => $doctor->id,
+                    'invoice_number' => "INV-" . time(),
+                    'order_type' => "rental",
+                    'subtotal' => $product->rentalDetails->price_daily * $data['quantity'] * $days,
+                    'total' =>  $product->rentalDetails->price_daily * $data['quantity'] * $days,
+                    "status" => $payment_type
+                ]);
+                $order->items()->create([
+                    'product_id' =>  $product->id,
+                    'quantity' => $data['quantity'],
+                    'unit_price' => $product->rentalDetails->price_daily,
+                    'final_price' => $product->rentalDetails->price_daily * $data['quantity'] * $days,
+                    'rental_start' => $data['rental_start_date'],
+                    'rental_end' => $data['rental_end_date'],
+                    'sub_status' => 'confirmed'
+                ]);
 
+                $updated = ProductRentalDetails::where('product_id', $product->id)
+                    ->where('available_units', '>=', $data['quantity'])
+                    ->decrement('available_units', $data['quantity']);
 
-            $order = self::create([
-                'doctor_id' => $doctor->id,
-                'invoice_number' => "INV-" . time(),
-                'order_type' => "rental",
-                'subtotal' => $product->rentalDetails->price_daily * $data['quantity'] * $days,
-                'total' =>  $product->rentalDetails->price_daily * $data['quantity'] * $days,
-                "status" => $payment_type
+                if ($updated === 0) {
+                    throw new InsufficientStockException('Insufficient stock for rent');
+                }
 
-            ]);
-            $order->items()->create([
-                'product_id' =>  $product->id,
-                'quantity' => $data['quantity'],
-                'unit_price' => $product->rentalDetails->price_daily,
-                'final_price' => $product->rentalDetails->price_daily * $data['quantity'] * $days,
-                'rental_start' => $data['rental_start_date'],
-                'rental_end' => $data['rental_end_date'],
-                'sub_status' => 'confirmed'
-            ]);
-            $product->rentalDetails()->decrement('available_units', $data['quantity']);
-
-
-            return [
-                "success" => true,
-                "data" => $order->load('items.product.rentalDetails'),
-                "days" => $days ?? 1
-            ];
-        });
+                return [
+                    "success" => true,
+                    "data" => $order->load('items.product.rentalDetails'),
+                    "days" => $days ?? 1
+                ];
+            });
+        } catch (InsufficientStockException $exception) {
+            return ["success" => false, "error" => $exception->getMessage()];
+        }
     }
 
     public static function generateOrderNumber(): string
