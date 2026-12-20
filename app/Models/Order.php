@@ -49,7 +49,7 @@ class Order extends Model
 
                 $order = self::create([
                     'doctor_id' => $doctor->id,
-                    'invoice_number' => "INV-" . time(),
+                    'invoice_number' => self::generateInvoiceNumber(),
                     'order_type' => "sale",
                     'subtotal' => $total,
                     'total' => $total,
@@ -112,7 +112,7 @@ class Order extends Model
 
                 $order = self::create([
                     'doctor_id' => $doctor->id,
-                    'invoice_number' => "INV-" . time(),
+                    'invoice_number' => self::generateInvoiceNumber(),
                     'order_type' => "rental",
                     'subtotal' => $product->rentalDetails->price_daily * $data['quantity'] * $days,
                     'total' =>  $product->rentalDetails->price_daily * $data['quantity'] * $days,
@@ -151,6 +151,15 @@ class Order extends Model
     {
         $count = self::whereYear('created_at', date('Y'))->count() + 1;
         return sprintf('ORD-%s-%04d', date('Y'), $count);
+    }
+
+    private static function generateInvoiceNumber(): string
+    {
+        do {
+            $invoiceNumber = 'INV-' . time() . '-' . random_int(1000, 9999);
+        } while (self::where('invoice_number', $invoiceNumber)->exists());
+
+        return $invoiceNumber;
     }
 
     public function cancelIfPending(): bool

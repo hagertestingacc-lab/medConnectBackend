@@ -118,10 +118,6 @@ class OrderStockAvailabilityTest extends TestCase
         }
 
         Order::makeCartOrder(Doctor::findOrFail($doctorAId), ['payment_type' => 'cash']);
-        $firstOrderSecond = time();
-        while (time() === $firstOrderSecond) {
-            usleep(10000);
-        }
         $secondOrder = Order::makeCartOrder(Doctor::findOrFail($doctorBId), ['payment_type' => 'cash']);
 
         $this->assertSame([
@@ -135,6 +131,74 @@ class OrderStockAvailabilityTest extends TestCase
             'stock' => (int) DB::table('product')->where('id', $productId)->value('stock'),
             'order_items' => DB::table('order_items')->where('product_id', $productId)->count(),
         ]);
+    }
+
+    public function test_sale_and_rental_orders_created_in_the_same_second_have_unique_invoice_numbers(): void
+    {
+        $now = now();
+        $saleDoctorId = DB::table('doctors')->insertGetId([
+            'created_at' => $now,
+            'updated_at' => $now,
+        ]);
+        $rentalDoctorId = DB::table('doctors')->insertGetId([
+            'created_at' => $now,
+            'updated_at' => $now,
+        ]);
+        $saleProductId = DB::table('product')->insertGetId([
+            'price' => 25,
+            'stock' => 1,
+            'is_rentable' => false,
+            'created_at' => $now,
+            'updated_at' => $now,
+        ]);
+        $rentalProductId = DB::table('product')->insertGetId([
+            'price' => 25,
+            'stock' => 1,
+            'is_rentable' => true,
+            'created_at' => $now,
+            'updated_at' => $now,
+        ]);
+        DB::table('cart')->insert([
+            'doctor_id' => $saleDoctorId,
+            'product_id' => $saleProductId,
+            'quantity' => 1,
+            'type' => 'sale',
+            'created_at' => $now,
+            'updated_at' => $now,
+        ]);
+        DB::table('productRentalDetails')->insert([
+            'product_id' => $rentalProductId,
+            'price_daily' => 10,
+            'minimum_rental_days' => 1,
+            'maximum_rental_days' => 30,
+            'available_units' => 1,
+            'stock_units' => 1,
+            'created_at' => $now,
+            'updated_at' => $now,
+        ]);
+
+        $previousSecond = time();
+        while (time() === $previousSecond) {
+            usleep(1000);
+        }
+
+        $saleOrder = Order::makeCartOrder(Doctor::findOrFail($saleDoctorId), ['payment_type' => 'cash']);
+        $rentalOrder = Order::makeRentalOrder(Doctor::findOrFail($rentalDoctorId), [
+            'payment_type' => 'cash',
+            'product_id' => $rentalProductId,
+            'quantity' => 1,
+            'rental_start_date' => '2026-12-21',
+            'rental_end_date' => '2026-12-22',
+        ]);
+        $saleInvoiceNumber = $saleOrder['data']->invoice_number;
+        $rentalInvoiceNumber = $rentalOrder['data']->invoice_number;
+
+        $this->assertTrue($saleOrder['success']);
+        $this->assertTrue($rentalOrder['success']);
+        $this->assertMatchesRegularExpression('/^INV-\d{10}-\d{4}$/', $saleInvoiceNumber);
+        $this->assertMatchesRegularExpression('/^INV-\d{10}-\d{4}$/', $rentalInvoiceNumber);
+        $this->assertSame(substr($saleInvoiceNumber, 0, 14), substr($rentalInvoiceNumber, 0, 14));
+        $this->assertNotSame($saleInvoiceNumber, $rentalInvoiceNumber);
     }
 
     public function test_second_rental_order_is_rejected_when_only_one_unit_was_available(): void
